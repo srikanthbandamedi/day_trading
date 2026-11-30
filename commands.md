@@ -26,18 +26,122 @@ the `trader/` folder in your working directory.
 `/trader-scanner` → `/trader-news` → `/trader-entry` → `/trader-exit` → `/trader-timemachine`
 → `/trader-budget` → `/trader-risk` → `/trader-broker` → `/trader-alerts`
 
-## Script subcommands behind each skill
+## Commands inside each skill
 
-Each skill runs a Python script in its folder. Run them directly with `python3 trader-<name>/<script>.py`.
+Each skill runs a Python script in its own folder. You can run any of these directly from the
+repo root, for example `python3 trader-scanner/scan.py daily`. Most commands also take
+`--json` (machine-readable output), `--now "YYYY-MM-DD HH:MM"` (pin the clock, New York time)
+and `--offline PATH` (read saved data instead of fetching).
 
-- **trader-scanner** (`scan.py`): `universe`, `daily [--symbols A,B \| --watchlist FILE \| --limit N]`, `orb [--at HH:MM] [--watchlist FILE]`. Flags: `--min-price`, `--min-volume`, `--or-minutes`, `--max-confirm`, `--now`, `--offline`, `--no-write`, `--show N`, `--json`.
-- **trader-news** (`news.py`): `[--tickers A B] [--hours N] [--no-sec] [--json]`.
-- **trader-entry** (`entry.py`): `check TICKER [--write] [--setup orb\|level --level X] [--interval 1m] [--min-volume-x N]`, `watch TICKER [--until HH:MM] [--every SECS]`, `watchlist`.
-- **trader-exit** (`exit.py`): `plan [--stop ...] [--target ...] [--write] [--symbol --entry --or-high --or-low]`, `show`.
-- **trader-timemachine** (`timemachine.py`): `run [--write] [--until HH:MM] [--json] [--symbol --date --entry --stop --target --entry-time]`, `chart --from`. Flags: `--replays N`, `--seed N`, `--window N`, `--offline FILE`, `--now`.
-- **trader-budget** (`size.py`): `[--write] [--limit [PRICE]] [--json] [--weights A=40,B=60] [--config FILE]`.
-- **trader-risk** (`check.py`): `[--json] [--no-write] [--now "YYYY-MM-DD HH:MM"]`.
-- **trader-broker** (`ticket.py`): `show`, `approve --index N --reply "yes"`, `result --index N --status ... --broker-id ... --filled-qty --filled-price`, `fill --symbol --side --qty --price`, `flatten --symbol [--qty N]`, `log`.
-- **trader-alerts** (`alerts.py`): `clock`, `add` (`--from-plan`, `--opening-bell`, `--symbol X --stop/--target/--pct N`, `--at HH:MM --label ... [--before-close]`), `check`, `quote TICKER\|--holdings [--write]`, `list`, `reset ID`.
-- **trader-analyst** (`facts.py`): `TICKERS... [--metrics FILE] [--quarters N] [--json] [--cik CIK]`. See `--help`.
-- **trader-pelosi** (`ptr.py`): `index [--member NAME] [--since DATE] [--year YYYY]`, `new --member NAME [--read]`, `fetch DOC_ID`, `parse FILE [--filed DATE] [--json]`.
+### `/trader-scanner` (`trader-scanner/scan.py`)
+
+| Command | What it does | Main options |
+|---|---|---|
+| `universe` | Downloads Nasdaq Trader's symbol lists into `trader/universe.txt` | `--out`, `--no-write` |
+| `daily` | Pre-market scan of daily closes (20-day breakout, bull flag, 20-day average reclaim, oversold, oversold bounce) into `trader/watchlist.json` | `--symbols A,B` or `--watchlist FILE`, `--limit N`, `--min-price`, `--min-volume`, `--show N` |
+| `orb` | Opening-range breakouts so far today, on 5-minute bars | same as `daily`, plus `--at HH:MM`, `--until`, `--or-minutes`, `--max-confirm` |
+
+### `/trader-news` (`trader-news/news.py`)
+
+No subcommands: one run pulls headlines, SEC filings and today's move.
+
+| Option | What it does |
+|---|---|
+| `--tickers A B` | Tickers to check (default: watchlist + plan + portfolio) |
+| `--hours N` | Ignore items older than N hours |
+| `--all` | Show items already seen too |
+| `--forms 8-K,...` | SEC forms to watch |
+| `--no-sec` / `--no-moves` | Headlines only / skip the price line |
+| `--move-pct N` | Flag a move at least this big |
+| `--dry-run` | Don't update the seen-items state |
+
+### `/trader-entry` (`trader-entry/entry.py`)
+
+| Command | What it does | Main options |
+|---|---|---|
+| `check TICKER` | The setup's status right now: waiting, triggered or expired | `--setup orb\|level`, `--level X`, `--interval 5m\|1m`, `--or-minutes`, `--min-volume-x N`, `--side`, `--write` (saves `trader/entry.json`) |
+| `watch TICKER` | Polls bar by bar until it triggers or expires | same as `check`, plus `--every SECS`, `--until HH:MM` |
+| `watchlist` | Checks every hit in `trader/watchlist.json` | same as `check`, plus `--watchlist FILE` |
+
+### `/trader-exit` (`trader-exit/exit.py`)
+
+| Command | What it does | Main options |
+|---|---|---|
+| `plan` | Sets the stop and target before the entry, into `trader/plan.json` | `--stop or-mid\|or-low\|price:X\|pct:X\|atr:K`, `--target 2R\|1R\|price:X`, `--flat-by`, `--symbol --entry --or-high --or-low` (manual plan), `--write` |
+| `show` | Prints the current plan | `--plan FILE` |
+
+### `/trader-timemachine` (`trader-timemachine/timemachine.py`)
+
+| Command | What it does | Main options |
+|---|---|---|
+| `run` | Replays the plan 10,000 times plus every past session the setup fired, and gives odds and a verdict | `--plan FILE` or `--symbol --date --entry --stop --target --entry-time`, `--until HH:MM`, `--replays N`, `--seed N`, `--window N`, `--write` (saves `trader/timemachine.json`) |
+| `chart` | ASCII fan chart of the replays | same as `run`, plus `--from [FILE]` to chart a saved run |
+
+### `/trader-budget` (`trader-budget/size.py`)
+
+No subcommands: one run sizes the order.
+
+| Option | What it does |
+|---|---|
+| `--budget N` | Override the budget in `trader/config.json` |
+| `--limit [PRICE]` | Limit order at the plan's entry or at PRICE, instead of market |
+| `--write [PATH]` | Write the order to `trader/orders.json` |
+| `--weights A=40,B=60` / `--targets FILE` | Weights mode: split a budget across a list |
+| `--top N`, `--whole-shares`, `--cents` | Weights-mode sizing controls |
+
+### `/trader-risk` (`trader-risk/check.py`)
+
+No subcommands: one run checks every order and prints PASS or BLOCK.
+
+| Option | What it does |
+|---|---|
+| `--orders FILE` | Orders to check (default `trader/orders.json`) |
+| `--config`, `--portfolio`, `--prices`, `--state` | Override the input files |
+| `--today YYYY-MM-DD` | The trading day to check against |
+| `--no-write` | Look without recording the verdicts |
+
+### `/trader-broker` (`trader-broker/ticket.py`)
+
+This script never places orders itself; it builds tickets and records your decisions.
+
+| Command | What it does | Main options |
+|---|---|---|
+| `show` | Shows every ticket, READY or not | `--index N` |
+| `approve` | Records your explicit yes for one order | `--index N --reply "yes"` |
+| `decline` | Records a no | `--index N` |
+| `result` | Records what happened after the broker card | `--index N --status placed\|denied\|failed`, `--broker-id`, `--filled-qty`, `--filled-price` |
+| `fill` | Records a fill in `trader/portfolio.json` | `--symbol --side buy\|sell --qty --price` |
+| `flatten` | Builds a sell ticket that closes a position by the flat-by time | `--symbol`, `--qty` |
+| `log` | Today's decisions | `--all` |
+
+### `/trader-alerts` (`trader-alerts/alerts.py`)
+
+| Command | What it does | Main options |
+|---|---|---|
+| `clock` | Is the NYSE open, and when it next opens | |
+| `quote [TICKERS]` | Latest delayed quotes | `--holdings`, `--source yahoo\|stooq`, `--write` (saves `trader/prices.json`) |
+| `add` | Adds an alert rule | one of `--above X`, `--below X`, `--stop X`, `--target X`, `--pct N`, `--opening-bell`, `--at HH:MM`, `--from-plan`; plus `--symbol`, `--label`, `--before-close`, `--date`, `--rearm` |
+| `check` | Checks every rule and rings what hit | `--no-write` |
+| `list` | Lists the rules | |
+| `reset ID` | Re-arms a rule that already rang | |
+
+### `/trader-analyst` (`trader-analyst/facts.py`)
+
+No subcommands: `python3 trader-analyst/facts.py TSLA NVDA`.
+
+| Option | What it does |
+|---|---|
+| `TICKERS...` | Companies to read |
+| `--cik CIK` | Use a CIK instead of a ticker (one company) |
+| `--quarters N` | How many quarters to show |
+| `--no-filings` | Skip the 8-K and 10-Q links |
+| `--metrics FILE` | Merge a row per ticker into this JSON (e.g. `trader/metrics.json`) |
+
+### `/trader-pelosi` (`trader-pelosi/ptr.py`)
+
+| Command | What it does | Main options |
+|---|---|---|
+| `index` | Lists filings from the yearly House disclosure index | `--member NAME`, `--year YYYY`, `--since DATE`, `--type`, `--limit N` |
+| `new` | Filings not seen at the last check | same as `index`, plus `--read` (read each PTR), `--tickers`, `--dry-run` |
+| `fetch DOC_ID` | Downloads one PTR PDF and reads it | `--year`, `--filed DATE`, `--tickers` |
+| `parse FILE` | Reads trade rows from `pdftotext -layout` text of a PTR | `--filed DATE`, `--tickers` |
