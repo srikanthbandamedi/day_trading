@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uptrend near support charts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a trading desk's chart book, calm and exact.
+   IDEA: a printed chart book, one page per ticker, levels ruled across in ink.
+   PICTURE: each ticker's six-month candles with 50/200-day averages and ruled support and resistance.
+   COLOUR and TYPE: navy ground, light candles, yellow 50-day, lilac 200-day, aqua support, red resistance; Red Hat Display + Text.
+   LAYOUT: finding and key table first, then a two-column grid of chart cards, one column on phones. */
+:root{color-scheme:dark;--bg:#0b1433;--panel:#111c44;--line:#26336a;--ink:#eef1fb;--mute:#a3acd0;--candle:#dfe4f5;--down:#7e89b6;--m50:#f7e463;--m200:#b5a8ff;--sup:#38b6ff;--res:#e05ce6;--hz:#6f7fe8;--m20:#b0607e;--bb:#6fa89a;--vwap:#ff9f43;--piv:#8e97c0;--vp:#7b8ce0;--poc:#ffd27f;--rsi:#9887ef;--macd:#338ced;--msig:#e76624;--up:#2e9b7f;--dn:#b2506a;--adx:#dfe4f5;--pdi:#0aac23;--mdi:#eb6263;--atr:#00a888;--uo:#d28e05;--vol:#2b3a78}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;font-weight:800;text-wrap:balance;max-width:24ch}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1340px;margin:0 auto}
+.lede{color:var(--mute);max-width:72ch;margin:14px 0 0}
+.keys{display:flex;flex-wrap:wrap;gap:18px;margin:20px 0 0;font-size:14px;color:var(--mute)}
+.keys span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:0;border-top:2px solid}
+.sw.d{border-top-style:dashed}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 10px}
+.ctrl button{font:500 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctrl button:focus-visible,a:focus-visible{outline:2px solid var(--m50);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mute);font-weight:500;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--bg)}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td a{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:1px solid var(--line)}
+.tag{font-size:12px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:18px}
+.card{background:var(--panel);border-radius:10px;padding:16px 16px 10px;scroll-margin-top:16px}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.hd h3{font-size:24px;line-height:1.05}
+.hd .nm{color:var(--mute);font-size:14px}
+.hd .px{margin-inline-start:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.stats{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:6px 0 8px;font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink);font-weight:500}
+.fig{position:relative;height:330px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.chips label{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;font-size:14px;cursor:pointer}.chips input{accent-color:var(--m50);width:16px;height:16px}.chips .lab{color:var(--mute);font-size:13px;align-self:center;margin-inline-end:4px}
+.hd h3 a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--line)}.hd h3 a:hover{border-color:var(--m50)}
+.jump{color:var(--mute);font-size:13px}
+.zbar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:2px 0 6px}.zbar button{font:500 13px "Red Hat Text",sans-serif;min-width:36px;min-height:32px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.zbar button:hover{border-color:var(--mute)}.zbar button:focus-visible{outline:2px solid var(--m50)}.zr{color:var(--mute);font-size:12px;margin-inline-start:6px;font-variant-numeric:tabular-nums}
+.fig{cursor:grab;touch-action:pan-y}.fig.drag{cursor:grabbing}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#050a1f;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;line-height:1.45;white-space:nowrap;display:none;z-index:2;font-variant-numeric:tabular-nums}
+.sec{margin:34px 0 12px;font-size:22px}
+.note{font-size:13px;color:var(--mute);max-width:80ch}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:600px){table{font-size:13px}}
+</style></head><body>
+<header class="band">
+<h1>Every uptrending stock over $5B, ranked by how close it sits to support</h1>
+<p class="lede">__N__ stocks pass every uptrend rule on today's close, Monday Dec 7, 2026: price above the 200-day average, 50-day above the 200-day, 50-day average volume over 500K, and market cap over $5B. There is no filter on distance to support or resistance and no index filter. Each chart shows one year of daily bars from Robinhood with long-term trendlines (solid), short-term lines where a new one is forming (dashed), the strongest horizontal level and your indicators. The table and charts start with the stocks closest to their support line; click any column to re-sort, or search for a ticker.</p>
+<div class="keys"><span><i class="sw" style="border-color:var(--sup)"></i>Support trendline</span><span><i class="sw d" style="border-color:var(--sup)"></i>Short-term support</span><span><i class="sw" style="border-color:var(--res)"></i>Resistance trendline</span><span><i class="sw d" style="border-color:var(--res)"></i>Short-term resistance</span><span><i class="sw" style="border-color:var(--hz)"></i>Horizontal level</span><span><i class="sw" style="border-color:var(--m20)"></i>20-day</span><span><i class="sw" style="border-color:var(--m50)"></i>50-day</span><span><i class="sw" style="border-color:var(--m200)"></i>200-day</span><span><i class="sw" style="border-color:var(--bb)"></i>Bollinger (20, 2)</span><span><i class="sw" style="border-color:var(--vwap)"></i>Anchored VWAP</span><span><i class="sw d" style="border-color:var(--piv)"></i>Monthly pivots</span><span><i class="sw" style="border-color:var(--poc)"></i>Volume profile POC</span></div>
+</header>
+<main class="band" style="padding-top:0">
+<div class="ctrl"><input id="q" type="search" placeholder="Search ticker or name" aria-label="Search ticker or name" style="font:16px 'Red Hat Text',sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);width:min(320px,100%)"><span id="cnt" class="note" style="align-self:center"></span></div>
+<div class="chips" id="chips"></div>
+<div class="scroll" style="max-height:560px;overflow-y:auto"><table id="tbl"><thead><tr><th data-k="sym">Ticker</th><th data-k="name">Name</th><th data-k="mcap">Mkt cap</th><th data-k="last">Close</th><th data-k="p50">vs 50-day</th><th data-k="pS">Above support line</th><th data-k="pR">To resistance line</th><th data-k="rr">Reward / risk</th><th data-k="atrv">ATR</th><th data-k="rra">R / R, 1-ATR stop</th><th data-k="rsiv">RSI</th><th data-k="adxv">ADX</th><th>Chart</th></tr></thead><tbody></tbody></table></div>
+<p class="note">Tickers open Finviz in a new tab; "View" jumps to the chart on this page. Distances use where each long-term trendline sits today. Reward / risk = distance up to the resistance line divided by distance down to the support line. ATR is the 14-day average true range. The 1-ATR-stop column puts the stop one ATR below the support line: (resistance line − close) ÷ (close − support line + ATR). Click a column to sort. <b>Zoom:</b> use the 1M, 3M, 6M, 1Y and + / − buttons above each chart, or hold Ctrl (⌘ on Mac) or Shift and scroll over a chart. Drag a chart left or right to pan, and double-click to reset.</p>
+<div id="charts"></div><div class="ctrl"><button id="more" aria-pressed="false">Show 40 more charts</button></div>
+</main>
+<footer class="band" style="padding-top:0">
+<p><b>Trendlines.</b> Swing highs and lows are bars that are the extreme of the six bars on each side. The long-term support line joins two swing lows with a flat or rising slope so that no close after its start sits more than 0.3 ATR below it; the line with the most swing lows within 0.6 ATR of it (dots), lying closest to the price, wins. Resistance is the mirror image through swing highs. Short-term lines use the last 60 bars and three-bar swings, may slope either way, must end within 5% (or 3 ATR) of the price, and are shown only where they differ from the long-term line. The horizontal line is where at least three swing points cluster, within 15% below the close.</p>
+<p><b>Indicators.</b> Bollinger Bands 20-day, 2 standard deviations. RSI 14, ATR 14 and ADX 14 with +DI and −DI use Wilder smoothing. MACD 12, 26, 9. Ultimate Oscillator 7, 14, 28. VWAP is anchored to the lowest low of the year shown, because a session VWAP resets every day and says nothing on a daily chart. The volume profile (VRVP) spreads each visible bar's volume across its high-low range in 30 price bins; the brightest line is the point of control. Pivot points are classic monthly pivots (P, R1, R2, S1, S2) from the prior month's high, low and close, for the last three months.</p>
+<p><b>About the list.</b> Scan run on Robinhood after today's close, split by market cap so no result was cut off. Daily bars run through Friday Dec 4; today's bar is built from today's 30-minute bars with the scanner's last price as the close and its day volume. Stocks with less than 200 days of history have no 200-day line. Not investment advice.</p>
+</footer>
+<div id="data" hidden>__DATA__</div>
+<script>
+{
+const RAW=JSON.parse(document.getElementById('data').textContent),CAL=RAW.cal,D=RAW.rows;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fv=s=>'https://finviz.com/stock?t='+encodeURIComponent(s)+'&b=1&ty=c&p=d';
+const GN={1:'Two supports',2:'On 50-day',3:'Other match'};
+const fmt=(v,p)=>v==null?'–':v.toFixed(p??(Math.abs(v)<20?3:2)).replace(/(\.\d\d)0$/,'$1');
+const f1=v=>v==null?'–':v.toFixed(1);
+const pct=v=>v==null?'–':(v>0?'+':'')+v.toFixed(1)+'%';
+const OPTS=[['lt','Long-term lines'],['st','Short-term lines'],['hz','Horizontal level'],['ma','Moving averages'],['bb','Bollinger'],['vw','VWAP'],['vp','Volume profile'],['pv','Pivot points'],['rsi','RSI'],['macd','MACD'],['adx','ADX'],['atr','ATR'],['uo','Ultimate Osc.']];
+let on={};OPTS.forEach(o=>on[o[0]]=true);
+try{const sv=JSON.parse(localStorage.getItem('chartOpts')||'null');if(sv)Object.assign(on,sv)}catch(e){}
+document.getElementById('chips').innerHTML='<span class="lab">Show</span>'+OPTS.map(([k,t])=>`<label><input type="checkbox" data-k="${k}" ${on[k]?'checked':''}>${t}</label>`).join('');
+document.getElementById('chips').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;on[k]=e.target.checked;try{localStorage.setItem('chartOpts',JSON.stringify(on))}catch(_){}document.querySelectorAll('.fig[data-vis]').forEach(draw)});
+let sortK='pS',sortD=1,limit=40,query='';
+const shown=()=>{const q=query.trim().toUpperCase();return D.filter(x=>!q||x.sym.includes(q)||x.name.toUpperCase().includes(q)).sort((a,b)=>{let A=a[sortK],B=b[sortK];if(A==null)return 1;if(B==null)return -1;return (A>B?1:A<B?-1:0)*sortD})};
+function table(){
+  const rows=shown();document.getElementById('cnt').textContent=rows.length+' of '+D.length+' stocks';
+  document.querySelector('#tbl tbody').innerHTML=rows.map(x=>`<tr><td><a href="${fv(x.sym)}" target="_blank" rel="noopener">${esc(x.sym)}</a></td><td class="tag" style="max-width:180px;overflow:hidden;text-overflow:ellipsis">${esc(x.name)}</td><td>${x.mcap>=1e12?(x.mcap/1e12).toFixed(2)+'T':(x.mcap/1e9).toFixed(1)+'B'}</td><td>${fmt(x.last)}</td><td>${pct(x.p50)}</td><td>${pct(x.pS)}</td><td>${x.pR==null?'none':pct(x.pR)}</td><td>${x.rr==null?'–':x.rr.toFixed(2)}</td><td>${fmt(x.atrv)}</td><td>${x.rra==null?'–':x.rra.toFixed(2)}</td><td>${f1(x.rsiv)}</td><td>${f1(x.adxv)}</td><td><a class="jump" href="#t-${esc(x.sym)}" data-j="${esc(x.sym)}">View</a></td></tr>`).join('');
+}
+document.querySelectorAll('#tbl th[data-k]').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:1;sortK=k;limit=40;table();cards()}));
+document.getElementById('q').addEventListener('input',e=>{query=e.target.value;limit=40;table();cards()});
+document.getElementById('more').addEventListener('click',()=>{limit+=40;cards()});
+document.querySelector('#tbl tbody').addEventListener('click',e=>{const s=e.target.dataset&&e.target.dataset.j;if(!s)return;const rows=shown(),i=rows.findIndex(x=>x.sym===s);if(i>=limit){limit=i+1;cards()}});
+const BY={};D.forEach(x=>BY[x.sym]=x);
+const ro=new ResizeObserver(es=>es.forEach(e=>{if(e.target.dataset.vis)draw(e.target)}));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target.dataset.vis){e.target.dataset.vis=1;draw(e.target)}}),{rootMargin:'900px 0px'});
+function cards(){
+  const el=document.getElementById('charts'),rows=shown();
+  el.innerHTML=`<div class="grid" style="margin-top:24px">${rows.slice(0,limit).map(card).join('')}</div>`;
+  const mb=document.getElementById('more');mb.style.display=rows.length>limit?'':'none';mb.textContent=`Show ${Math.min(40,rows.length-limit)} more charts (${rows.length-limit} left)`;
+  ro.disconnect();io.disconnect();
+  el.querySelectorAll('.fig').forEach(f=>{ro.observe(f);io.observe(f);hover(f)});
+}
+const sl=(a,k)=>a.slice(k);
+function sma(a,n){const o=new Array(a.length).fill(null);let s=0;for(let i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];if(i>=n-1)o[i]=s/n}return o}
+function ema(a,n){const o=new Array(a.length).fill(null),k=2/(n+1);let e=null;for(let i=0;i<a.length;i++){const x=a[i];if(x==null)continue;e=e==null?x:x*k+e*(1-k);o[i]=e}return o}
+function rma(a,n){const o=new Array(a.length).fill(null);let r=null,b=[];for(let i=0;i<a.length;i++){const x=a[i];if(x==null)continue;if(r==null){b.push(x);if(b.length===n){r=b.reduce((p,q)=>p+q,0)/n;o[i]=r}}else{r=(r*(n-1)+x)/n;o[i]=r}}return o}
+function prep(x){
+  if(x._p)return;const O=x.o,H=x.h,L=x.l,C=x.c,V=x.v,N=C.length,k=x.k0;
+  const m20=sma(C,20),m50=sma(C,50),bu=[],bl=[];
+  for(let i=0;i<N;i++){if(i<19){bu.push(null);bl.push(null);continue}let s=0;for(let j=i-19;j<=i;j++)s+=(C[j]-m20[i])**2;const sd=Math.sqrt(s/20);bu.push(m20[i]+2*sd);bl.push(m20[i]-2*sd)}
+  const tr=C.map((c,i)=>i?Math.max(H[i]-L[i],Math.abs(H[i]-C[i-1]),Math.abs(L[i]-C[i-1])):H[i]-L[i]);
+  const ch=C.map((c,i)=>i?c-C[i-1]:null),up=rma(ch.map(v=>v==null?null:Math.max(v,0)),14),dn=rma(ch.map(v=>v==null?null:Math.max(-v,0)),14);
+  const rsi=up.map((u,i)=>u==null||dn[i]==null?null:(dn[i]===0?100:100-100/(1+u/dn[i])));
+  const pdm=H.map((h,i)=>{if(!i)return null;const u=h-H[i-1],d=L[i-1]-L[i];return u>d&&u>0?u:0}),mdm=H.map((h,i)=>{if(!i)return null;const u=h-H[i-1],d=L[i-1]-L[i];return d>u&&d>0?d:0});
+  const trr=rma(tr.map((v,i)=>i?v:null),14),pr=rma(pdm,14),mr=rma(mdm,14);
+  const pdi=pr.map((p,i)=>p==null||trr[i]==null?null:100*p/trr[i]),mdi=mr.map((p,i)=>p==null||trr[i]==null?null:100*p/trr[i]);
+  const adx=rma(pdi.map((a,i)=>a==null?null:(a+mdi[i]===0?0:100*Math.abs(a-mdi[i])/(a+mdi[i]))),14);
+  const atr=rma(tr,14),e12=ema(C,12),e26=ema(C,26),macd=C.map((c,i)=>i<25?null:e12[i]-e26[i]),sig=ema(macd,9),hist=macd.map((m,i)=>m==null||sig[i]==null?null:m-sig[i]);
+  const bp=C.map((c,i)=>i?c-Math.min(L[i],C[i-1]):0),tu=C.map((c,i)=>i?Math.max(H[i],C[i-1])-Math.min(L[i],C[i-1]):1);
+  const av=(n,i)=>{let a=0,b=0;for(let j=i-n+1;j<=i;j++){a+=bp[j];b+=tu[j]}return b?a/b:0};
+  const uo=C.map((c,i)=>i<29?null:100*(4*av(7,i)+2*av(14,i)+av(28,i))/7);
+  const vw=new Array(N).fill(null);let cv=0,cp=0;for(let i=k+x.va;i<N;i++){const tp=(H[i]+L[i]+C[i])/3;cp+=tp*V[i];cv+=V[i];vw[i]=cv?cp/cv:null}
+  Object.assign(x,{o:sl(O,k),h:sl(H,k),l:sl(L,k),c:sl(C,k),v:sl(V,k),m20:sl(m20,k),m50:sl(m50,k),bu:sl(bu,k),bl:sl(bl,k),rsi:sl(rsi,k),atr:sl(atr,k),adx:sl(adx,k),pdi:sl(pdi,k),mdi:sl(mdi,k),macd:sl(macd,k),sig:sl(sig,k),hist:sl(hist,k),uo:sl(uo,k),vw:sl(vw,k)});
+  x.d=x.dates||CAL.slice(x.di,x.di+x.c.length);x._p=1;
+}
+function card(x){
+  const tl=(T,n)=>T?`${n} <b>${fmt(T.end)}</b> (${T.touch.length} touches)`:'';
+  const lv=[tl(x.sup,'Support line'),tl(x.ssup,'Short-term support'),tl(x.res,'Resistance line'),tl(x.sres,'Short-term resistance'),x.hz?`Horizontal <b>${fmt(x.hz.p)}</b> (${x.hz.n} touches)`:''].filter(Boolean).join(' · ');
+  const pv=x.piv.length?x.piv[x.piv.length-1]:null;
+  return `<article class="card" id="t-${esc(x.sym)}"><div class="hd"><h3><a href="${fv(x.sym)}" target="_blank" rel="noopener">${esc(x.sym)}</a></h3><span class="nm">${esc(x.name)}</span><span class="px">${fmt(x.last)}</span></div>
+  <div class="stats"><span>50-day <b>${fmt(x.sma50)}</b> (${pct(x.p50)})</span><span>200-day <b>${x.sma200==null?'n/a':fmt(x.sma200)}</b></span><span>Mkt cap <b>${(x.mcap/1e9).toFixed(1)}B</b></span><span>RSI <b>${f1(x.rsiv)}</b></span><span>ADX <b>${f1(x.adxv)}</b></span><span>ATR <b>${fmt(x.atrv)}</b></span></div>
+  <div class="stats"><span>${lv}</span></div>
+  ${pv?`<div class="stats"><span>${new Date(x.d? '2026-12-15':'2026-12-15').toLocaleString('en-US',{month:'short',timeZone:'UTC'})} pivots: S2 <b>${fmt(pv.S2)}</b> · S1 <b>${fmt(pv.S1)}</b> · P <b>${fmt(pv.P)}</b> · R1 <b>${fmt(pv.R1)}</b> · R2 <b>${fmt(pv.R2)}</b></span></div>`:''}
+  <div class="zbar" data-s="${esc(x.sym)}"><button data-z="21">1M</button><button data-z="63">3M</button><button data-z="126">6M</button><button data-z="all">1Y</button><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="l" aria-label="Pan left">◀</button><button data-z="r" aria-label="Pan right">▶</button><span class="zr"></span></div>
+  <div class="fig" data-s="${esc(x.sym)}"><svg role="img" aria-label="${esc(x.sym)} daily chart with indicators"></svg><div class="tip"></div></div></article>`;
+}
+const PANES=[['rsi','RSI 14'],['macd','MACD 12 26 9'],['adx','ADX 14'],['atr','ATR 14'],['uo','Ultimate Osc.']];
+const mm=(arr,i0=0,i1=1e9)=>{let lo=Infinity,hi=-Infinity;arr.forEach(a=>a.forEach((v,i)=>{if(i>=i0&&i<=i1&&v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));return [lo,hi]};
+function draw(f){
+  const x=BY[f.dataset.s],W=f.clientWidth;if(W<10)return;prep(x);
+  const n=x.c.length,narrow=W<520,pr=narrow?58:86,pl=4,pt=8;
+  const PH=narrow?250:320,PN=narrow?60:72,GAP=18,act=PANES.filter(p=>on[p[0]]);
+  const H=pt+PH+act.length*(PN+GAP)+24;f.style.height=H+'px';
+  let A=f._a??0,B=f._b??n-1;A=Math.max(0,Math.min(A,n-5));B=Math.min(n-1,Math.max(B,A+4));f._a=A;f._b=B;
+  const pw=W-pl-pr,bw=pw/(B-A+1),X=i=>pl+bw*(i-A+0.5),inR=i=>i>=A&&i<=B,lastC=x.c[B];
+  const vis=a=>a.slice(A,B+1);
+  const near=v=>Math.abs(v/lastC-1)<=0.15;
+  let lo=Math.min(...vis(x.l)),hi=Math.max(...vis(x.h));
+  const ext=v=>{if(v!=null&&Math.abs(v/lastC-1)<0.3){lo=Math.min(lo,v);hi=Math.max(hi,v)}};
+  if(on.ma){vis(x.m50).forEach(ext);vis(x.m200).forEach(ext)}
+  if(on.bb){vis(x.bu).forEach(ext);vis(x.bl).forEach(ext)}
+  if(on.lt)[x.sup,x.res].forEach(T=>{if(T&&near(T.pa+T.m*(B-T.a))){T.touch.forEach(p=>{if(inR(p[0]))ext(p[1])});ext(T.pa+T.m*(B-T.a))}});
+  if(on.st)[x.ssup,x.sres].forEach(T=>{if(T&&B>=T.a)ext(T.pa+T.m*(B-T.a))});
+  if(on.hz&&x.hz)ext(x.hz.p);
+  const pad=(hi-lo)*0.05;lo-=pad;hi+=pad;
+  const Y=v=>pt+(hi-v)/(hi-lo)*PH;
+  let s='';
+  for(let k=0;k<=4;k++){const y=pt+PH*k/4;s+=`<line x1="${pl}" x2="${pl+pw}" y1="${y}" y2="${y}" stroke="var(--line)"/>`}
+  const cid='c'+x.sym;s+=`<defs><clipPath id="${cid}"><rect x="${pl}" y="${pt}" width="${pw}" height="${PH}"/></clipPath></defs><g clip-path="url(#${cid})">`;
+  if(on.vp){const B=30,bins=new Array(B).fill(0),st=(hi-lo)/B;
+    for(let i=A;i<=B;i++){const a=Math.max(0,Math.floor((x.l[i]-lo)/st)),b=Math.min(B-1,Math.floor((x.h[i]-lo)/st)),k=b-a+1;for(let j=a;j<=b;j++)bins[j]+=x.v[i]/k}
+    const mx=Math.max(...bins),poc=bins.indexOf(mx),VW=pw*0.22;
+    bins.forEach((b,j)=>{const w=b/mx*VW,y=Y(lo+st*(j+1));s+=`<rect x="${pl+pw-w}" y="${y+0.5}" width="${w}" height="${Math.max(0.5,Y(lo)-Y(st+lo)-1)}" fill="var(--vp)" opacity="${j===poc?0.45:0.18}"/>`});
+    const yp=Y(lo+st*(poc+0.5));s+=`<line x1="${pl}" x2="${pl+pw}" y1="${yp}" y2="${yp}" stroke="var(--poc)" stroke-width="1" opacity="0.7"/>`}
+  const vmax=Math.max(...vis(x.v)),vh=PH*0.14;
+  for(let i=A;i<=B;i++){const h=x.v[i]/vmax*vh;s+=`<rect x="${X(i)-bw*0.35}" y="${pt+PH-h}" width="${Math.max(1,bw*0.7)}" height="${h}" fill="var(--vol)"/>`}
+  const path=(a,i0=0)=>{let d='',pen=false;a.forEach((v,i)=>{if(v!=null&&i>=i0&&i>=A-1&&i<=B+1){d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);pen=true}else pen=false});return d};
+  if(on.bb){let top='',bot='';x.bu.forEach((v,i)=>{if(v!=null&&inR(i))top+=(top?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)});for(let i=B;i>=A;i--)if(x.bl[i]!=null)bot+='L'+X(i).toFixed(1)+','+Y(x.bl[i]).toFixed(1);
+    s+=`<path d="${top+bot}Z" fill="var(--bb)" opacity="0.08"/><path d="${path(x.bu)}" fill="none" stroke="var(--bb)" stroke-width="1"/><path d="${path(x.bl)}" fill="none" stroke="var(--bb)" stroke-width="1"/>`}
+  for(let i=A;i<=B;i++){const up=x.c[i]>=x.o[i],c=up?'var(--candle)':'var(--down)',yo=Y(x.o[i]),yc=Y(x.c[i]),w=Math.max(1,bw*0.62);
+    s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(x.h[i])}" y2="${Y(x.l[i])}" stroke="${c}"/><rect x="${X(i)-w/2}" y="${Math.min(yo,yc)}" width="${w}" height="${Math.max(1,Math.abs(yc-yo))}" fill="${up?'var(--panel)':c}" stroke="${c}"/>`}
+  if(on.ma)s+=`<path d="${path(x.m200)}" fill="none" stroke="var(--m200)" stroke-width="1.5"/><path d="${path(x.m50)}" fill="none" stroke="var(--m50)" stroke-width="1.5"/><path d="${path(x.m20)}" fill="none" stroke="var(--m20)" stroke-width="1.2"/>`;
+  if(on.vw)s+=`<path d="${path(x.vw)}" fill="none" stroke="var(--vwap)" stroke-width="1.5"/>`;
+  const labs=[];
+  if(on.pv)x.piv.forEach((p,k)=>{const last=k===x.piv.length-1;['S2','S1','P','R1','R2'].forEach(key=>{const y=Y(p[key]);s+=`<line x1="${X(p.a)-bw/2}" x2="${X(p.b)+bw/2}" y1="${y}" y2="${y}" stroke="var(--piv)" stroke-width="1" stroke-dasharray="${key==='P'?'4 2':'2 3'}" opacity="0.8"/>`;if(last&&y>pt&&y<pt+PH)s+=`<text x="${X(p.a)+2}" y="${y-3}" font-size="10" fill="var(--piv)">${key}</text>`})});
+  if(on.hz&&x.hz){const y=Y(x.hz.p);s+=`<line x1="${X(Math.max(0,x.hz.a))}" x2="${pl+pw}" y1="${y}" y2="${y}" stroke="var(--hz)" stroke-width="1.2"/>`;labs.push({y,col:'var(--hz)',t:fmt(x.hz.p)})}
+  const tline=(T,col,dash)=>{if(!T||B<T.a)return;const ve=T.pa+T.m*(B-T.a+0.5),y0=Y(T.pa),y1=Y(ve);s+=`<line x1="${X(T.a)}" x2="${X(B)+bw/2}" y1="${y0}" y2="${y1}" stroke="${col}" stroke-width="${dash?1.6:2}" ${dash?'stroke-dasharray="6 3"':''}/>`;
+    T.touch.forEach(p=>{s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${dash?2.8:3.5}" fill="${dash?col:'none'}" stroke="${col}" stroke-width="1.5"/>`});
+    if(y1>=pt&&y1<=pt+PH)labs.push({y:y1,col,t:fmt(T.pa+T.m*(B-T.a))})};
+  if(on.lt){tline(x.sup,'var(--sup)');tline(x.res,'var(--res)')}
+  if(on.st){tline(x.ssup,'var(--sup)',1);tline(x.sres,'var(--res)',1)}
+  s+='</g>';
+  labs.push({y:Y(lastC),t:fmt(lastC),box:1});
+  labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<13)labs[i].y=labs[i-1].y+13;
+  labs.forEach(l=>{s+=l.box?`<rect x="${pl+pw+3}" y="${l.y-8}" width="${pr-6}" height="16" rx="3" fill="var(--ink)"/><text x="${pl+pw+7}" y="${l.y+4}" font-size="11" font-weight="700" fill="var(--bg)">${l.t}</text>`:`<text x="${pl+pw+6}" y="${l.y+4}" font-size="11" fill="${l.col}">${l.t}</text>`});
+  // panes
+  let top=pt+PH+GAP;const P={};
+  act.forEach(([k,title])=>{
+    let lo2,hi2,series=[],refs=[];
+    if(k==='rsi'){lo2=0;hi2=100;series=[[x.rsi,'var(--rsi)']];refs=[30,70]}
+    if(k==='uo'){lo2=0;hi2=100;series=[[x.uo,'var(--uo)']];refs=[30,70]}
+    if(k==='adx'){[lo2,hi2]=mm([x.adx,x.pdi,x.mdi],A,B);lo2=0;hi2=Math.max(hi2,40);series=[[x.pdi,'var(--pdi)'],[x.mdi,'var(--mdi)'],[x.adx,'var(--adx)']];refs=[25]}
+    if(k==='atr'){[lo2,hi2]=mm([x.atr],A,B);const p=(hi2-lo2)*0.1;lo2-=p;hi2+=p;series=[[x.atr,'var(--atr)']]}
+    if(k==='macd'){const [a,b]=mm([x.macd,x.sig,x.hist],A,B);const m=Math.max(Math.abs(a),Math.abs(b))*1.1||1;lo2=-m;hi2=m;series=[[x.macd,'var(--macd)'],[x.sig,'var(--msig)']];refs=[0]}
+    const y0=top,Yp=v=>y0+(hi2-v)/(hi2-lo2)*PN;P[k]={y0,Yp};
+    s+=`<rect x="${pl}" y="${y0}" width="${pw}" height="${PN}" fill="none" stroke="var(--line)"/>`;
+    refs.forEach(r=>{s+=`<line x1="${pl}" x2="${pl+pw}" y1="${Yp(r)}" y2="${Yp(r)}" stroke="var(--line)" stroke-dasharray="3 3"/><text x="${pl+pw+6}" y="${Yp(r)+4}" font-size="10" fill="var(--mute)">${r}</text>`});
+    if(k==='macd')x.hist.forEach((v,i)=>{if(v==null||!inR(i))return;const ya=Yp(0),yb=Yp(v);s+=`<rect x="${X(i)-bw*0.35}" y="${Math.min(ya,yb)}" width="${Math.max(1,bw*0.7)}" height="${Math.max(0.5,Math.abs(yb-ya))}" fill="${v>=0?'var(--up)':'var(--dn)'}" opacity="0.8"/>`});
+    series.forEach(([a,col])=>{let d='';a.forEach((v,i)=>{if(v!=null&&inR(i))d+=(d?'L':'M')+X(i).toFixed(1)+','+Yp(v).toFixed(1)});s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.4"/>`});
+    const lastv=series[series.length-1][0][B];
+    if(k==='atr')s+=`<text x="${pl+pw+6}" y="${Yp(lastv)+4}" font-size="10" fill="var(--atr)">${fmt(lastv)}</text>`;
+    s+=`<text x="${pl+4}" y="${y0-4}" font-size="11" fill="var(--mute)">${title}</text>`;
+    top+=PN+GAP});
+  const yb=top-GAP;
+  const span=B-A+1,wk=span<70;let lm=-1;for(let i=A;i<=B;i++){const m=wk?x.d[i]:x.d[i].slice(0,7),nm=wk?(new Date(x.d[i]+'T12:00:00Z').getUTCDay()===1||i===A):m!==lm;if(nm){lm=m;if(i>A+2){const mo=wk?new Date(x.d[i]+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):new Date(x.d[i]+'T12:00:00Z').toLocaleString('en-US',{month:'short',timeZone:'UTC'});s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${yb}" stroke="var(--line)" stroke-dasharray="2 4" opacity="0.6"/>`+((narrow||wk&&span>40)&&(wk?(Math.floor(i/5)%2):(new Date(x.d[i]).getUTCMonth()%2))?'':`<text x="${X(i)+3}" y="${yb+16}" fill="var(--mute)" font-size="11">${mo}</text>`)}}}
+  s+=`<line class="xh" x1="0" x2="0" y1="${pt}" y2="${yb}" stroke="var(--mute)" visibility="hidden"/>`;
+  f.querySelector('svg').innerHTML=s;f._g={n,pl,bw,X,A,B,pw};const zl=f.parentNode.querySelector('.zr');if(zl)zl.textContent=new Date(x.d[A]+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'2-digit',timeZone:'UTC'})+' – '+new Date(x.d[B]+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'2-digit',timeZone:'UTC'})+' · '+(B-A+1)+' bars';
+}
+function zoomTo(f,a,b){const x=BY[f.dataset.s];if(!x._p)prep(x);const n=x.c.length,w=Math.max(5,b-a);if(a<0){a=0;b=w}if(b>n-1){b=n-1;a=Math.max(0,b-w)}f._a=Math.round(a);f._b=Math.round(b);draw(f)}
+function zoomBy(f,fac,cx){const g=f._g;if(!g)return;const a=g.A,b=g.B,span=b-a,c=cx??(a+b)/2,ns=Math.max(5,Math.min(BY[f.dataset.s].c.length-1,span*fac));zoomTo(f,c-(c-a)/span*ns,c-(c-a)/span*ns+ns)}
+document.getElementById('charts').addEventListener('click',e=>{const bt=e.target.closest('.zbar button');if(!bt)return;const f=bt.closest('.card').querySelector('.fig'),z=bt.dataset.z,x=BY[f.dataset.s];prep(x);const n=x.c.length,g=f._g;if(!g)return;
+  if(z==='all')zoomTo(f,0,n-1);else if(z==='in')zoomBy(f,0.6);else if(z==='out')zoomBy(f,1/0.6);else if(z==='l'){const s=Math.max(1,Math.round((g.B-g.A)*0.25));zoomTo(f,g.A-s,g.B-s)}else if(z==='r'){const s=Math.max(1,Math.round((g.B-g.A)*0.25));zoomTo(f,g.A+s,g.B+s)}else zoomTo(f,n-1-(+z),n-1)});
+function hover(f){
+  const tip=f.querySelector('.tip');
+  const out=()=>{tip.style.display='none';const xh=f.querySelector('.xh');if(xh)xh.setAttribute('visibility','hidden')};
+  f.addEventListener('pointermove',e=>{const g=f._g;if(!g)return;const r=f.getBoundingClientRect(),px=e.clientX-r.left;const i=g.A+Math.floor((px-g.pl)/g.bw);if(i<g.A||i>g.B){out();return}if(f._drag)return;
+    const x=BY[f.dataset.s],xh=f.querySelector('.xh');xh.setAttribute('x1',g.X(i));xh.setAttribute('x2',g.X(i));xh.setAttribute('visibility','visible');
+    const dt=new Date(x.d[i]+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+    tip.innerHTML=`<b>${dt}</b><br>O ${fmt(x.o[i])}  H ${fmt(x.h[i])}  L ${fmt(x.l[i])}  C <b>${fmt(x.c[i])}</b><br>20d ${fmt(x.m20[i])}  50d ${fmt(x.m50[i])}  200d ${fmt(x.m200[i])}<br>BB ${fmt(x.bl[i])} – ${fmt(x.bu[i])}  VWAP ${fmt(x.vw[i])}<br>RSI ${f1(x.rsi[i])}  ADX ${f1(x.adx[i])} (+DI ${f1(x.pdi[i])}, −DI ${f1(x.mdi[i])})<br>MACD ${fmt(x.macd[i],3)} / ${fmt(x.sig[i],3)}  ATR ${fmt(x.atr[i])}  UO ${f1(x.uo[i])}<br>Vol ${(x.v[i]/1e6).toFixed(2)}M`;
+    tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(px+12+tw>r.width?Math.max(0,px-tw-12):px+12)+'px';tip.style.top=Math.max(4,e.clientY-r.top-tip.offsetHeight-12)+'px'});
+  f.addEventListener('pointerleave',out);
+  f.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey||e.shiftKey))return;e.preventDefault();const g=f._g;if(!g)return;const r=f.getBoundingClientRect(),cx=g.A+(e.clientX-r.left-g.pl)/g.bw;zoomBy(f,(e.deltaY||e.deltaX)>0?1.2:1/1.2,cx)},{passive:false});
+  f.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;const g=f._g;if(!g)return;f._drag={x:e.clientX,a:g.A,b:g.B,bw:g.bw,moved:false};f.setPointerCapture(e.pointerId)});
+  f.addEventListener('pointermove',e=>{const d=f._drag;if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>3){d.moved=true;f.classList.add('drag');out()}if(d.moved){const sh=Math.round(-dx/d.bw);zoomTo(f,d.a+sh,d.b+sh)}});
+  const end=()=>{f._drag=null;f.classList.remove('drag')};f.addEventListener('pointerup',end);f.addEventListener('pointercancel',end);
+  f.addEventListener('dblclick',()=>{const x=BY[f.dataset.s];zoomTo(f,0,x.c.length-1)});
+}
+table();cards();
+if(location.hash){const s=location.hash.slice(3),rows=shown(),k=rows.findIndex(x=>x.sym===s);if(k>=0){if(k>=limit){limit=k+1;cards()}const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}}
+}
+</script>
+</body></html>
