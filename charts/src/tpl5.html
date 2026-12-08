@@ -8,7 +8,7 @@
    PICTURE: each ticker's six-month candles with 50/200-day averages and ruled support and resistance.
    COLOUR and TYPE: navy ground, light candles, yellow 50-day, lilac 200-day, aqua support, red resistance; Red Hat Display + Text.
    LAYOUT: finding and key table first, then a two-column grid of chart cards, one column on phones. */
-:root{color-scheme:dark;--bg:#0b1433;--panel:#111c44;--line:#26336a;--ink:#eef1fb;--mute:#a3acd0;--candle:#dfe4f5;--down:#7e89b6;--m50:#f7e463;--m200:#b5a8ff;--sup:#38b6ff;--res:#e05ce6;--hz:#6f7fe8;--m20:#b0607e;--bb:#6fa89a;--vwap:#ff9f43;--piv:#8e97c0;--vp:#7b8ce0;--poc:#ffd27f;--rsi:#9887ef;--macd:#338ced;--msig:#e76624;--up:#2e9b7f;--dn:#b2506a;--adx:#dfe4f5;--pdi:#0aac23;--mdi:#eb6263;--atr:#00a888;--uo:#d28e05;--vol:#2b3a78}
+:root{color-scheme:dark;--bg:#0b1433;--panel:#111c44;--line:#26336a;--ink:#eef1fb;--mute:#a3acd0;--candle:#dfe4f5;--down:#7e89b6;--m50:#f7e463;--m200:#b5a8ff;--sup:#38b6ff;--res:#e05ce6;--hz:#6f7fe8;--m20:#b0607e;--bb:#6fa89a;--vwap:#ff9f43;--piv:#8e97c0;--vp:#7b8ce0;--poc:#ffd27f;--rsi:#9887ef;--macd:#338ced;--msig:#e76624;--up:#2e9b7f;--dn:#b2506a;--adx:#dfe4f5;--pdi:#0aac23;--mdi:#eb6263;--atr:#00a888;--uo:#d28e05;--wt1:#4fc1c6;--wt2:#ff6b8b;--vol:#2b3a78}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0}
@@ -43,7 +43,13 @@ td a{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:1px sol
 .hd h3 a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--line)}.hd h3 a:hover{border-color:var(--m50)}
 .jump{color:var(--mute);font-size:13px}
 .zbar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:2px 0 6px}.zbar button{font:500 13px "Red Hat Text",sans-serif;min-width:36px;min-height:32px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.zbar button:hover{border-color:var(--mute)}.zbar button:focus-visible{outline:2px solid var(--m50)}.zr{color:var(--mute);font-size:12px;margin-inline-start:6px;font-variant-numeric:tabular-nums}
-.fig{cursor:grab;touch-action:pan-y}.fig.drag{cursor:grabbing}
+.fig{cursor:grab;touch-action:pan-y}
+.flt{border:1px solid var(--line);border-radius:10px;padding:10px 14px 14px;margin:0 0 14px}.flt summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;gap:10px}.flt summary .note{font-weight:400}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px 16px;margin-top:8px}
+.ff label{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}.ff .mm{display:flex;gap:6px}.ff input,.ff select{width:100%;font:15px "Red Hat Text",sans-serif;min-height:36px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.ff input:focus-visible,.ff select:focus-visible{outline:2px solid var(--m50)}
+.secs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.secs label{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:16px;font-size:13px;cursor:pointer}.secs input{accent-color:var(--m50)}
+.fbtn{font:500 14px "Red Hat Text",sans-serif;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;margin-top:12px}.fig.drag{cursor:grabbing}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .tip{position:absolute;pointer-events:none;background:#050a1f;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:12px;line-height:1.45;white-space:nowrap;display:none;z-index:2;font-variant-numeric:tabular-nums}
 .sec{margin:34px 0 12px;font-size:22px}
@@ -53,19 +59,25 @@ footer{color:var(--mute);font-size:13px}
 </style></head><body>
 <header class="band">
 <h1>Every uptrending stock over $5B, ranked by how close it sits to support</h1>
-<p class="lede">__N__ stocks pass every uptrend rule on today's close, Monday Dec 7, 2026: price above the 200-day average, 50-day above the 200-day, 50-day average volume over 500K, and market cap over $5B. There is no filter on distance to support or resistance and no index filter. Each chart shows one year of daily bars from Robinhood with long-term trendlines (solid), short-term lines where a new one is forming (dashed), the strongest horizontal level and your indicators. The table and charts start with the stocks closest to their support line; click any column to re-sort, or search for a ticker.</p>
+<p class="lede">__N__ stocks pass every uptrend rule on today's close, Monday Dec 7, 2026: price above the 200-day average, 50-day above the 200-day, 50-day average volume over 500K, and market cap over $5B. There is no filter on distance to support or resistance and no index filter. Each chart shows one year of daily bars from Robinhood with long-term trendlines (solid), short-term lines where a new one is forming (dashed), the strongest horizontal level and your indicators, including WaveTrend with its crosses. Use the filters to narrow the list; only matching stocks appear in the table and charts. The table and charts start with the stocks closest to their support line; click any column to re-sort, or search for a ticker.</p>
 <div class="keys"><span><i class="sw" style="border-color:var(--sup)"></i>Support trendline</span><span><i class="sw d" style="border-color:var(--sup)"></i>Short-term support</span><span><i class="sw" style="border-color:var(--res)"></i>Resistance trendline</span><span><i class="sw d" style="border-color:var(--res)"></i>Short-term resistance</span><span><i class="sw" style="border-color:var(--hz)"></i>Horizontal level</span><span><i class="sw" style="border-color:var(--m20)"></i>20-day</span><span><i class="sw" style="border-color:var(--m50)"></i>50-day</span><span><i class="sw" style="border-color:var(--m200)"></i>200-day</span><span><i class="sw" style="border-color:var(--bb)"></i>Bollinger (20, 2)</span><span><i class="sw" style="border-color:var(--vwap)"></i>Anchored VWAP</span><span><i class="sw d" style="border-color:var(--piv)"></i>Monthly pivots</span><span><i class="sw" style="border-color:var(--poc)"></i>Volume profile POC</span></div>
 </header>
 <main class="band" style="padding-top:0">
 <div class="ctrl"><input id="q" type="search" placeholder="Search ticker or name" aria-label="Search ticker or name" style="font:16px 'Red Hat Text',sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--ink);width:min(320px,100%)"><span id="cnt" class="note" style="align-self:center"></span></div>
+<details class="flt" open><summary>Filters <span class="note" id="fcnt"></span></summary>
+<div class="fg" id="fg"></div>
+<div class="secs" id="secs" aria-label="Sectors"></div>
+<div class="ff" style="max-width:520px;margin-top:12px"><label for="wtf">WaveTrend cross</label><div class="mm"><select id="wtf"><option value="">Any</option><option value="up">Bullish cross (WT1 crosses above WT2)</option><option value="upos">Bullish cross below −53 (oversold)</option><option value="dn">Bearish cross (WT1 crosses below WT2)</option><option value="dnob">Bearish cross above +53 (overbought)</option></select><input id="wtn" type="number" min="0" max="60" value="5" aria-label="Within this many days" style="max-width:110px"></div><span class="note">within the last N trading days</span></div>
+<button class="fbtn" id="freset" type="button">Reset filters</button>
+</details>
 <div class="chips" id="chips"></div>
-<div class="scroll" style="max-height:560px;overflow-y:auto"><table id="tbl"><thead><tr><th data-k="sym">Ticker</th><th data-k="name">Name</th><th data-k="mcap">Mkt cap</th><th data-k="last">Close</th><th data-k="p50">vs 50-day</th><th data-k="pS">Above support line</th><th data-k="pR">To resistance line</th><th data-k="rr">Reward / risk</th><th data-k="atrv">ATR</th><th data-k="rra">R / R, 1-ATR stop</th><th data-k="rsiv">RSI</th><th data-k="adxv">ADX</th><th>Chart</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll" style="max-height:560px;overflow-y:auto"><table id="tbl"><thead><tr><th data-k="sym">Ticker</th><th data-k="name">Name</th><th data-k="mcap">Mkt cap</th><th data-k="last">Close</th><th data-k="p50">vs 50-day</th><th data-k="pS">Above support line</th><th data-k="pR">To resistance line</th><th data-k="rr">Reward / risk</th><th data-k="atrv">ATR</th><th data-k="rra">R / R, 1-ATR stop</th><th data-k="sector">Sector</th><th data-k="pe">P/E</th><th data-k="fpe">Fwd P/E</th><th data-k="avgv">Avg vol</th><th data-k="rvol">Rel vol</th><th data-k="vol20">Volatility</th><th data-k="wtxa">WT cross</th><th data-k="rsiv">RSI</th><th data-k="adxv">ADX</th><th>Chart</th></tr></thead><tbody></tbody></table></div>
 <p class="note">Tickers open Finviz in a new tab; "View" jumps to the chart on this page. Distances use where each long-term trendline sits today. Reward / risk = distance up to the resistance line divided by distance down to the support line. ATR is the 14-day average true range. The 1-ATR-stop column puts the stop one ATR below the support line: (resistance line − close) ÷ (close − support line + ATR). Click a column to sort. <b>Zoom:</b> use the 1M, 3M, 6M, 1Y and + / − buttons above each chart, or hold Ctrl (⌘ on Mac) or Shift and scroll over a chart. Drag a chart left or right to pan, and double-click to reset.</p>
 <div id="charts"></div><div class="ctrl"><button id="more" aria-pressed="false">Show 40 more charts</button></div>
 </main>
 <footer class="band" style="padding-top:0">
 <p><b>Trendlines.</b> Swing highs and lows are bars that are the extreme of the six bars on each side. The long-term support line joins two swing lows with a flat or rising slope so that no close after its start sits more than 0.3 ATR below it; the line with the most swing lows within 0.6 ATR of it (dots), lying closest to the price, wins. Resistance is the mirror image through swing highs. Short-term lines use the last 60 bars and three-bar swings, may slope either way, must end within 5% (or 3 ATR) of the price, and are shown only where they differ from the long-term line. The horizontal line is where at least three swing points cluster, within 15% below the close.</p>
-<p><b>Indicators.</b> Bollinger Bands 20-day, 2 standard deviations. RSI 14, ATR 14 and ADX 14 with +DI and −DI use Wilder smoothing. MACD 12, 26, 9. Ultimate Oscillator 7, 14, 28. VWAP is anchored to the lowest low of the year shown, because a session VWAP resets every day and says nothing on a daily chart. The volume profile (VRVP) spreads each visible bar's volume across its high-low range in 30 price bins; the brightest line is the point of control. Pivot points are classic monthly pivots (P, R1, R2, S1, S2) from the prior month's high, low and close, for the last three months.</p>
+<p><b>Indicators.</b> Bollinger Bands 20-day, 2 standard deviations. RSI 14, ATR 14 and ADX 14 with +DI and −DI use Wilder smoothing. MACD 12, 26, 9. Ultimate Oscillator 7, 14, 28. WaveTrend (channel 10, average 21) plots WT1 and WT2 with a 4-bar signal; a green dot marks WT1 crossing above WT2 and a red dot a cross below, with ±53/±60 overbought and oversold bands. Relative volume is the latest day's volume over the 50-day average; volatility is the 20-day standard deviation of daily returns, annualized. P/E, forward P/E and sector come from Robinhood. VWAP is anchored to the lowest low of the year shown, because a session VWAP resets every day and says nothing on a daily chart. The volume profile (VRVP) spreads each visible bar's volume across its high-low range in 30 price bins; the brightest line is the point of control. Pivot points are classic monthly pivots (P, R1, R2, S1, S2) from the prior month's high, low and close, for the last three months.</p>
 <p><b>About the list.</b> Scan run on Robinhood after today's close, split by market cap so no result was cut off. Daily bars run through Friday Dec 4; today's bar is built from today's 30-minute bars with the scanner's last price as the close and its day volume. Stocks with less than 200 days of history have no 200-day line. Not investment advice.</p>
 </footer>
 <div id="data" hidden>__DATA__</div>
@@ -78,16 +90,25 @@ const GN={1:'Two supports',2:'On 50-day',3:'Other match'};
 const fmt=(v,p)=>v==null?'–':v.toFixed(p??(Math.abs(v)<20?3:2)).replace(/(\.\d\d)0$/,'$1');
 const f1=v=>v==null?'–':v.toFixed(1);
 const pct=v=>v==null?'–':(v>0?'+':'')+v.toFixed(1)+'%';
-const OPTS=[['lt','Long-term lines'],['st','Short-term lines'],['hz','Horizontal level'],['ma','Moving averages'],['bb','Bollinger'],['vw','VWAP'],['vp','Volume profile'],['pv','Pivot points'],['rsi','RSI'],['macd','MACD'],['adx','ADX'],['atr','ATR'],['uo','Ultimate Osc.']];
-let on={};OPTS.forEach(o=>on[o[0]]=true);
+const OPTS=[['lt','Long-term lines'],['st','Short-term lines'],['hz','Horizontal level'],['ma','Moving averages'],['bb','Bollinger'],['vw','VWAP'],['vp','Volume profile'],['pv','Pivot points'],['rsi','RSI'],['macd','MACD'],['adx','ADX'],['atr','ATR'],['uo','Ultimate Osc.'],['wt','WaveTrend'],['wx','WT crosses on price']];
+let on={};OPTS.forEach(o=>on[o[0]]=o[0]!=='wx');
 try{const sv=JSON.parse(localStorage.getItem('chartOpts')||'null');if(sv)Object.assign(on,sv)}catch(e){}
 document.getElementById('chips').innerHTML='<span class="lab">Show</span>'+OPTS.map(([k,t])=>`<label><input type="checkbox" data-k="${k}" ${on[k]?'checked':''}>${t}</label>`).join('');
 document.getElementById('chips').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;on[k]=e.target.checked;try{localStorage.setItem('chartOpts',JSON.stringify(on))}catch(_){}document.querySelectorAll('.fig[data-vis]').forEach(draw)});
 let sortK='pS',sortD=1,limit=40,query='';
-const shown=()=>{const q=query.trim().toUpperCase();return D.filter(x=>!q||x.sym.includes(q)||x.name.toUpperCase().includes(q)).sort((a,b)=>{let A=a[sortK],B=b[sortK];if(A==null)return 1;if(B==null)return -1;return (A>B?1:A<B?-1:0)*sortD})};
+const FL=[['mcap','Market cap ($B)',1e9],['avgv','Avg volume, 50-day (M)',1e6],['rvol','Relative volume (x)',1],['pe','P/E',1],['fpe','Forward P/E',1],['p20','Price vs 20-day SMA (%)',1],['p50','Price vs 50-day SMA (%)',1],['vol20','Volatility, 20-day annualized (%)',1],['rsiv','RSI 14',1],['atrv','ATR ($)',1],['atrp','ATR (% of price)',1],['pS','Above support line (%)',1]];
+const SECS=[...new Set(D.map(x=>x.sector))].sort();
+let F={},SF=new Set(),WF='',WN=5;
+try{const sv=JSON.parse(localStorage.getItem('chartFilters')||'null');if(sv){F=sv.F||{};SF=new Set(sv.S||[]);WF=sv.W||'';WN=sv.N??5}}catch(e){}
+const saveF=()=>{try{localStorage.setItem('chartFilters',JSON.stringify({F,S:[...SF],W:WF,N:WN}))}catch(e){}};
+const pass=x=>{for(const [k,,sc] of FL){const r=F[k];if(!r)continue;const v=x[k];if(r[0]!==''&&r[0]!=null){if(v==null||v/sc<+r[0])return false}if(r[1]!==''&&r[1]!=null){if(v==null||v/sc>+r[1])return false}}
+  if(SF.size&&!SF.has(x.sector))return false;
+  if(WF){if(!x.wtx||x.wtxa>WN)return false;if((WF==='up'||WF==='upos')&&x.wtx!=='up')return false;if((WF==='dn'||WF==='dnob')&&x.wtx!=='dn')return false;if(WF==='upos'&&!(x.wtxl<-53))return false;if(WF==='dnob'&&!(x.wtxl>53))return false}
+  return true};
+const shown=()=>{const q=query.trim().toUpperCase();return D.filter(x=>(!q||x.sym.includes(q)||x.name.toUpperCase().includes(q))&&pass(x)).sort((a,b)=>{let A=a[sortK],B=b[sortK];if(A==null)return 1;if(B==null)return -1;return (A>B?1:A<B?-1:0)*sortD})};
 function table(){
-  const rows=shown();document.getElementById('cnt').textContent=rows.length+' of '+D.length+' stocks';
-  document.querySelector('#tbl tbody').innerHTML=rows.map(x=>`<tr><td><a href="${fv(x.sym)}" target="_blank" rel="noopener">${esc(x.sym)}</a></td><td class="tag" style="max-width:180px;overflow:hidden;text-overflow:ellipsis">${esc(x.name)}</td><td>${x.mcap>=1e12?(x.mcap/1e12).toFixed(2)+'T':(x.mcap/1e9).toFixed(1)+'B'}</td><td>${fmt(x.last)}</td><td>${pct(x.p50)}</td><td>${pct(x.pS)}</td><td>${x.pR==null?'none':pct(x.pR)}</td><td>${x.rr==null?'–':x.rr.toFixed(2)}</td><td>${fmt(x.atrv)}</td><td>${x.rra==null?'–':x.rra.toFixed(2)}</td><td>${f1(x.rsiv)}</td><td>${f1(x.adxv)}</td><td><a class="jump" href="#t-${esc(x.sym)}" data-j="${esc(x.sym)}">View</a></td></tr>`).join('');
+  const rows=shown();document.getElementById('cnt').textContent=rows.length+' of '+D.length+' stocks';document.getElementById('fcnt').textContent=`${rows.length} of ${D.length} stocks match`;
+  document.querySelector('#tbl tbody').innerHTML=rows.map(x=>`<tr><td><a href="${fv(x.sym)}" target="_blank" rel="noopener">${esc(x.sym)}</a></td><td class="tag" style="max-width:180px;overflow:hidden;text-overflow:ellipsis">${esc(x.name)}</td><td>${x.mcap>=1e12?(x.mcap/1e12).toFixed(2)+'T':(x.mcap/1e9).toFixed(1)+'B'}</td><td>${fmt(x.last)}</td><td>${pct(x.p50)}</td><td>${pct(x.pS)}</td><td>${x.pR==null?'none':pct(x.pR)}</td><td>${x.rr==null?'–':x.rr.toFixed(2)}</td><td>${fmt(x.atrv)}</td><td>${x.rra==null?'–':x.rra.toFixed(2)}</td><td class="tag">${esc(x.sector)}</td><td>${x.pe==null?'–':x.pe.toFixed(1)}</td><td>${x.fpe==null?'–':x.fpe.toFixed(1)}</td><td>${(x.avgv/1e6).toFixed(2)}M</td><td>${x.rvol==null?'–':x.rvol.toFixed(2)}</td><td>${x.vol20.toFixed(0)}%</td><td>${x.wtx?(x.wtx==='up'?'▲ ':'▼ ')+x.wtxa+'d':'–'}</td><td>${f1(x.rsiv)}</td><td>${f1(x.adxv)}</td><td><a class="jump" href="#t-${esc(x.sym)}" data-j="${esc(x.sym)}">View</a></td></tr>`).join('');
 }
 document.querySelectorAll('#tbl th[data-k]').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.k;sortD=sortK===k?-sortD:1;sortK=k;limit=40;table();cards()}));
 document.getElementById('q').addEventListener('input',e=>{query=e.target.value;limit=40;table();cards()});
@@ -123,7 +144,8 @@ function prep(x){
   const av=(n,i)=>{let a=0,b=0;for(let j=i-n+1;j<=i;j++){a+=bp[j];b+=tu[j]}return b?a/b:0};
   const uo=C.map((c,i)=>i<29?null:100*(4*av(7,i)+2*av(14,i)+av(28,i))/7);
   const vw=new Array(N).fill(null);let cv=0,cp=0;for(let i=k+x.va;i<N;i++){const tp=(H[i]+L[i]+C[i])/3;cp+=tp*V[i];cv+=V[i];vw[i]=cv?cp/cv:null}
-  Object.assign(x,{o:sl(O,k),h:sl(H,k),l:sl(L,k),c:sl(C,k),v:sl(V,k),m20:sl(m20,k),m50:sl(m50,k),bu:sl(bu,k),bl:sl(bl,k),rsi:sl(rsi,k),atr:sl(atr,k),adx:sl(adx,k),pdi:sl(pdi,k),mdi:sl(mdi,k),macd:sl(macd,k),sig:sl(sig,k),hist:sl(hist,k),uo:sl(uo,k),vw:sl(vw,k)});
+  const ap=C.map((c,i)=>(H[i]+L[i]+c)/3),esa=ema(ap,10),dd=ema(ap.map((v,i)=>Math.abs(v-esa[i])),10),ci=ap.map((v,i)=>dd[i]?(v-esa[i])/(0.015*dd[i]):0),wt1=ema(ci,21),wt2=sma(wt1.map(v=>v??0),4).map((v,i)=>i<3?null:v);
+  Object.assign(x,{wt1:sl(wt1,k),wt2:sl(wt2,k),o:sl(O,k),h:sl(H,k),l:sl(L,k),c:sl(C,k),v:sl(V,k),m20:sl(m20,k),m50:sl(m50,k),bu:sl(bu,k),bl:sl(bl,k),rsi:sl(rsi,k),atr:sl(atr,k),adx:sl(adx,k),pdi:sl(pdi,k),mdi:sl(mdi,k),macd:sl(macd,k),sig:sl(sig,k),hist:sl(hist,k),uo:sl(uo,k),vw:sl(vw,k)});
   x.d=x.dates||CAL.slice(x.di,x.di+x.c.length);x._p=1;
 }
 function card(x){
@@ -131,13 +153,13 @@ function card(x){
   const lv=[tl(x.sup,'Support line'),tl(x.ssup,'Short-term support'),tl(x.res,'Resistance line'),tl(x.sres,'Short-term resistance'),x.hz?`Horizontal <b>${fmt(x.hz.p)}</b> (${x.hz.n} touches)`:''].filter(Boolean).join(' · ');
   const pv=x.piv.length?x.piv[x.piv.length-1]:null;
   return `<article class="card" id="t-${esc(x.sym)}"><div class="hd"><h3><a href="${fv(x.sym)}" target="_blank" rel="noopener">${esc(x.sym)}</a></h3><span class="nm">${esc(x.name)}</span><span class="px">${fmt(x.last)}</span></div>
-  <div class="stats"><span>50-day <b>${fmt(x.sma50)}</b> (${pct(x.p50)})</span><span>200-day <b>${x.sma200==null?'n/a':fmt(x.sma200)}</b></span><span>Mkt cap <b>${(x.mcap/1e9).toFixed(1)}B</b></span><span>RSI <b>${f1(x.rsiv)}</b></span><span>ADX <b>${f1(x.adxv)}</b></span><span>ATR <b>${fmt(x.atrv)}</b></span></div>
+  <div class="stats"><span>50-day <b>${fmt(x.sma50)}</b> (${pct(x.p50)})</span><span>200-day <b>${x.sma200==null?'n/a':fmt(x.sma200)}</b></span><span>Mkt cap <b>${(x.mcap/1e9).toFixed(1)}B</b></span><span>${esc(x.sector)}</span><span>P/E <b>${x.pe==null?'–':x.pe.toFixed(1)}</b> · Fwd <b>${x.fpe==null?'–':x.fpe.toFixed(1)}</b></span><span>Rel vol <b>${x.rvol==null?'–':x.rvol.toFixed(2)}</b></span><span>Volatility <b>${x.vol20.toFixed(0)}%</b></span><span>WaveTrend <b>${x.wt1.toFixed(0)} / ${x.wt2.toFixed(0)}</b>${x.wtx?` (${x.wtx==='up'?'bullish':'bearish'} cross ${x.wtxa===0?'today':x.wtxa+'d ago'})`:''}</span><span>RSI <b>${f1(x.rsiv)}</b></span><span>ADX <b>${f1(x.adxv)}</b></span><span>ATR <b>${fmt(x.atrv)}</b></span></div>
   <div class="stats"><span>${lv}</span></div>
   ${pv?`<div class="stats"><span>${new Date(x.d? '2026-12-15':'2026-12-15').toLocaleString('en-US',{month:'short',timeZone:'UTC'})} pivots: S2 <b>${fmt(pv.S2)}</b> · S1 <b>${fmt(pv.S1)}</b> · P <b>${fmt(pv.P)}</b> · R1 <b>${fmt(pv.R1)}</b> · R2 <b>${fmt(pv.R2)}</b></span></div>`:''}
   <div class="zbar" data-s="${esc(x.sym)}"><button data-z="21">1M</button><button data-z="63">3M</button><button data-z="126">6M</button><button data-z="all">1Y</button><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="l" aria-label="Pan left">◀</button><button data-z="r" aria-label="Pan right">▶</button><span class="zr"></span></div>
   <div class="fig" data-s="${esc(x.sym)}"><svg role="img" aria-label="${esc(x.sym)} daily chart with indicators"></svg><div class="tip"></div></div></article>`;
 }
-const PANES=[['rsi','RSI 14'],['macd','MACD 12 26 9'],['adx','ADX 14'],['atr','ATR 14'],['uo','Ultimate Osc.']];
+const PANES=[['wt','WaveTrend 10 21'],['rsi','RSI 14'],['macd','MACD 12 26 9'],['adx','ADX 14'],['atr','ATR 14'],['uo','Ultimate Osc.']];
 const mm=(arr,i0=0,i1=1e9)=>{let lo=Infinity,hi=-Infinity;arr.forEach(a=>a.forEach((v,i)=>{if(i>=i0&&i<=i1&&v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));return [lo,hi]};
 function draw(f){
   const x=BY[f.dataset.s],W=f.clientWidth;if(W<10)return;prep(x);
@@ -191,6 +213,7 @@ function draw(f){
   act.forEach(([k,title])=>{
     let lo2,hi2,series=[],refs=[];
     if(k==='rsi'){lo2=0;hi2=100;series=[[x.rsi,'var(--rsi)']];refs=[30,70]}
+    if(k==='wt'){[lo2,hi2]=mm([x.wt1,x.wt2],A,B);const m=Math.max(70,Math.abs(lo2),Math.abs(hi2))*1.05;lo2=-m;hi2=m;series=[[x.wt2,'var(--wt2)'],[x.wt1,'var(--wt1)']];refs=[-60,0,60]}
     if(k==='uo'){lo2=0;hi2=100;series=[[x.uo,'var(--uo)']];refs=[30,70]}
     if(k==='adx'){[lo2,hi2]=mm([x.adx,x.pdi,x.mdi],A,B);lo2=0;hi2=Math.max(hi2,40);series=[[x.pdi,'var(--pdi)'],[x.mdi,'var(--mdi)'],[x.adx,'var(--adx)']];refs=[25]}
     if(k==='atr'){[lo2,hi2]=mm([x.atr],A,B);const p=(hi2-lo2)*0.1;lo2-=p;hi2+=p;series=[[x.atr,'var(--atr)']]}
@@ -198,8 +221,11 @@ function draw(f){
     const y0=top,Yp=v=>y0+(hi2-v)/(hi2-lo2)*PN;P[k]={y0,Yp};
     s+=`<rect x="${pl}" y="${y0}" width="${pw}" height="${PN}" fill="none" stroke="var(--line)"/>`;
     refs.forEach(r=>{s+=`<line x1="${pl}" x2="${pl+pw}" y1="${Yp(r)}" y2="${Yp(r)}" stroke="var(--line)" stroke-dasharray="3 3"/><text x="${pl+pw+6}" y="${Yp(r)+4}" font-size="10" fill="var(--mute)">${r}</text>`});
+    if(k==='wt'){s+=`<rect x="${pl}" y="${Yp(60)}" width="${pw}" height="${Yp(53)-Yp(60)}" fill="var(--wt2)" opacity="0.08"/><rect x="${pl}" y="${Yp(-53)}" width="${pw}" height="${Yp(-60)-Yp(-53)}" fill="var(--wt1)" opacity="0.08"/>`;
+      let dif='';x.wt1.forEach((v,i)=>{if(v==null||x.wt2[i]==null||!inR(i))return;const dv=v-x.wt2[i],ya=Yp(0),yb=Yp(dv);dif+=`<rect x="${X(i)-bw*0.35}" y="${Math.min(ya,yb)}" width="${Math.max(1,bw*0.7)}" height="${Math.max(0.5,Math.abs(yb-ya))}" fill="var(--adx)" opacity="0.16"/>`});s+=dif;}
     if(k==='macd')x.hist.forEach((v,i)=>{if(v==null||!inR(i))return;const ya=Yp(0),yb=Yp(v);s+=`<rect x="${X(i)-bw*0.35}" y="${Math.min(ya,yb)}" width="${Math.max(1,bw*0.7)}" height="${Math.max(0.5,Math.abs(yb-ya))}" fill="${v>=0?'var(--up)':'var(--dn)'}" opacity="0.8"/>`});
     series.forEach(([a,col])=>{let d='';a.forEach((v,i)=>{if(v!=null&&inR(i))d+=(d?'L':'M')+X(i).toFixed(1)+','+Yp(v).toFixed(1)});s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="1.4"/>`});
+    if(k==='wt'){for(let i=Math.max(A,1);i<=B;i++){const a=x.wt1[i-1],b=x.wt2[i-1],c=x.wt1[i],d=x.wt2[i];if(a==null||b==null||c==null||d==null)continue;const up=a<=b&&c>d,dn=a>=b&&c<d;if(up||dn){s+=`<circle cx="${X(i)}" cy="${Yp(d)}" r="${Math.max(3,Math.min(5,bw*0.6))}" fill="${up?'var(--pdi)':'var(--mdi)'}" stroke="var(--panel)" stroke-width="1"/>`;if(on.wx)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${pt+PH}" stroke="${up?'var(--pdi)':'var(--mdi)'}" stroke-width="1" opacity="0.25"/>`}}}
     const lastv=series[series.length-1][0][B];
     if(k==='atr')s+=`<text x="${pl+pw+6}" y="${Yp(lastv)+4}" font-size="10" fill="var(--atr)">${fmt(lastv)}</text>`;
     s+=`<text x="${pl+4}" y="${y0-4}" font-size="11" fill="var(--mute)">${title}</text>`;
@@ -219,7 +245,7 @@ function hover(f){
   f.addEventListener('pointermove',e=>{const g=f._g;if(!g)return;const r=f.getBoundingClientRect(),px=e.clientX-r.left;const i=g.A+Math.floor((px-g.pl)/g.bw);if(i<g.A||i>g.B){out();return}if(f._drag)return;
     const x=BY[f.dataset.s],xh=f.querySelector('.xh');xh.setAttribute('x1',g.X(i));xh.setAttribute('x2',g.X(i));xh.setAttribute('visibility','visible');
     const dt=new Date(x.d[i]+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-    tip.innerHTML=`<b>${dt}</b><br>O ${fmt(x.o[i])}  H ${fmt(x.h[i])}  L ${fmt(x.l[i])}  C <b>${fmt(x.c[i])}</b><br>20d ${fmt(x.m20[i])}  50d ${fmt(x.m50[i])}  200d ${fmt(x.m200[i])}<br>BB ${fmt(x.bl[i])} – ${fmt(x.bu[i])}  VWAP ${fmt(x.vw[i])}<br>RSI ${f1(x.rsi[i])}  ADX ${f1(x.adx[i])} (+DI ${f1(x.pdi[i])}, −DI ${f1(x.mdi[i])})<br>MACD ${fmt(x.macd[i],3)} / ${fmt(x.sig[i],3)}  ATR ${fmt(x.atr[i])}  UO ${f1(x.uo[i])}<br>Vol ${(x.v[i]/1e6).toFixed(2)}M`;
+    tip.innerHTML=`<b>${dt}</b><br>O ${fmt(x.o[i])}  H ${fmt(x.h[i])}  L ${fmt(x.l[i])}  C <b>${fmt(x.c[i])}</b><br>20d ${fmt(x.m20[i])}  50d ${fmt(x.m50[i])}  200d ${fmt(x.m200[i])}<br>BB ${fmt(x.bl[i])} – ${fmt(x.bu[i])}  VWAP ${fmt(x.vw[i])}<br>RSI ${f1(x.rsi[i])}  ADX ${f1(x.adx[i])} (+DI ${f1(x.pdi[i])}, −DI ${f1(x.mdi[i])})<br>MACD ${fmt(x.macd[i],3)} / ${fmt(x.sig[i],3)}  ATR ${fmt(x.atr[i])}  UO ${f1(x.uo[i])}<br>WaveTrend ${f1(x.wt1[i])} / ${f1(x.wt2[i])}<br>Vol ${(x.v[i]/1e6).toFixed(2)}M`;
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=(px+12+tw>r.width?Math.max(0,px-tw-12):px+12)+'px';tip.style.top=Math.max(4,e.clientY-r.top-tip.offsetHeight-12)+'px'});
   f.addEventListener('pointerleave',out);
   f.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey||e.shiftKey))return;e.preventDefault();const g=f._g;if(!g)return;const r=f.getBoundingClientRect(),cx=g.A+(e.clientX-r.left-g.pl)/g.bw;zoomBy(f,(e.deltaY||e.deltaX)>0?1.2:1/1.2,cx)},{passive:false});
@@ -228,6 +254,15 @@ function hover(f){
   const end=()=>{f._drag=null;f.classList.remove('drag')};f.addEventListener('pointerup',end);f.addEventListener('pointercancel',end);
   f.addEventListener('dblclick',()=>{const x=BY[f.dataset.s];zoomTo(f,0,x.c.length-1)});
 }
+document.getElementById('fg').innerHTML=FL.map(([k,t])=>`<div class="ff"><label for="fmin-${k}">${t}</label><div class="mm"><input id="fmin-${k}" data-k="${k}" data-i="0" type="number" step="any" inputmode="decimal" placeholder="Min" value="${F[k]?.[0]??''}" aria-label="${t} minimum"><input data-k="${k}" data-i="1" type="number" step="any" inputmode="decimal" placeholder="Max" value="${F[k]?.[1]??''}" aria-label="${t} maximum"></div></div>`).join('');
+document.getElementById('secs').innerHTML='<span class="lab note" style="align-self:center">Sector</span>'+SECS.map(s=>`<label><input type="checkbox" value="${esc(s)}" ${SF.has(s)?'checked':''}>${esc(s)} <span class="note">${D.filter(x=>x.sector===s).length}</span></label>`).join('');
+document.getElementById('wtf').value=WF;document.getElementById('wtn').value=WN;
+let ft;const refilter=()=>{clearTimeout(ft);ft=setTimeout(()=>{saveF();limit=40;table();cards()},200)};
+document.getElementById('fg').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;F[k]=F[k]||['',''];F[k][+e.target.dataset.i]=e.target.value;refilter()});
+document.getElementById('secs').addEventListener('change',e=>{if(e.target.checked)SF.add(e.target.value);else SF.delete(e.target.value);refilter()});
+document.getElementById('wtf').addEventListener('change',e=>{WF=e.target.value;refilter()});
+document.getElementById('wtn').addEventListener('input',e=>{WN=+e.target.value||0;refilter()});
+document.getElementById('freset').addEventListener('click',()=>{F={};SF.clear();WF='';WN=5;document.querySelectorAll('#fg input').forEach(i=>i.value='');document.querySelectorAll('#secs input').forEach(i=>i.checked=false);document.getElementById('wtf').value='';document.getElementById('wtn').value=5;refilter()});
 table();cards();
 if(location.hash){const s=location.hash.slice(3),rows=shown(),k=rows.findIndex(x=>x.sym===s);if(k>=0){if(k>=limit){limit=k+1;cards()}const el=document.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}}
 }

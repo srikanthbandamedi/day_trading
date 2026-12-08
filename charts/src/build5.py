@@ -19,6 +19,17 @@ for f in glob.glob('/home/user/today4/*.txt'):
         bars[r['symbol']].append({'begins_at':'2026-12-07T00:00:00Z','open_price':b[0]['open_price'],'high_price':str(max(max(float(x['high_price']) for x in b),cl)),'low_price':str(min(min(float(x['low_price']) for x in b),cl)),'close_price':str(cl),'volume':int(m.get('vol') or sum(x['volume'] for x in b))})
         added+=1
 print('today bars added',added,file=sys.stderr)
+SECT={'101':'Basic Materials','102':'Consumer Cyclical','103':'Financial Services','104':'Real Estate','205':'Consumer Defensive','206':'Healthcare','207':'Utilities','308':'Communication Services','309':'Energy','310':'Industrials','311':'Technology'}
+FUND={}
+for f in glob.glob('/home/user/meta5/*.txt'):
+    for r in json.load(open(f))['data']['result']['results']:
+        c=r['columns']
+        def num(k):
+            try: return float(c.get(k))
+            except: return None
+        FUND[r['ticker']]={'sector':SECT.get(c.get('Sector'),'Other'),'pe':num('P/E'),'fpe':num('Forward P/E')}
+for s,sec,pe in [('GFL','Industrials',-64.16),('BUD','Consumer Defensive',16.78),('MEOH','Basic Materials',13.29),('TEL','Technology',19.14),('LYFT','Technology',2.36),('AME','Industrials',33.25),('WHD','Energy',46.35),('CLF','Basic Materials',-13.73),('HRI','Industrials',39.70),('SEI','Energy',70.23)]:
+    FUND.setdefault(s,{'sector':sec,'pe':pe,'fpe':None})
 def sma(a,n):
     o=[None]*len(a); s=0
     for i,x in enumerate(a):
@@ -141,6 +152,22 @@ for sym,b in bars.items():
        'hz':{'p':round(hz['m'],3),'n':len(hz['p']),'a':min(x[1] for x in hz['p'])-s} if hz else None,
        'last':last,'sma50':round(s50[-1],3),'sma200':None if s200[-1] is None else round(s200[-1],3),'atrv':round(atr,3),'p50':round((last/s50[-1]-1)*100,2),
        'rsiv':round(rsi[-1],1),'adxv':None if adx[-1] is None else round(adx[-1],1)}
+    F=FUND.get(sym,{'sector':'Other','pe':None,'fpe':None})
+    av50=sum(v[-51:-1])/50 if N>51 else sum(v)/N
+    import math as _m
+    lr=[_m.log(c[i]/c[i-1]) for i in range(N-20,N)]; mu=sum(lr)/20
+    vol20=_m.sqrt(sum((x-mu)**2 for x in lr)/19)*_m.sqrt(252)*100
+    ap=[(h[i]+l[i]+c[i])/3 for i in range(N)]; esa=ema(ap,10); dd=ema([abs(ap[i]-esa[i]) for i in range(N)],10)
+    ci=[(ap[i]-esa[i])/(0.015*dd[i]) if dd[i] else 0 for i in range(N)]; wt1=ema(ci,21); wt2=sma(wt1,4)
+    wx=None
+    for i in range(N-1,max(N-60,4),-1):
+        if wt2[i] is None or wt2[i-1] is None: break
+        a0=wt1[i-1]-wt2[i-1]; a1=wt1[i]-wt2[i]
+        if a0<=0<a1: wx=('up',N-1-i,round(wt2[i],1)); break
+        if a0>=0>a1: wx=('dn',N-1-i,round(wt2[i],1)); break
+    d.update({'sector':F['sector'],'pe':F['pe'] if F['pe'] is None else round(F['pe'],1),'fpe':F['fpe'] if F['fpe'] is None else round(F['fpe'],1),
+      'avgv':round(av50),'rvol':round(v[-1]/av50,2) if av50 else None,'sma20':round(s20[-1],3),'p20':round((last/s20[-1]-1)*100,2),
+      'vol20':round(vol20,1),'atrp':round(atr/last*100,2),'wt1':round(wt1[-1],1),'wt2':round(wt2[-1],1),'wtx':wx[0] if wx else None,'wtxa':wx[1] if wx else None,'wtxl':wx[2] if wx else None})
     d['pS']=round((last/sup['end']-1)*100,2) if sup else None
     d['pR']=round((res['end']/last-1)*100,2) if res else None
     d['rr']=round((res['end']-last)/(last-sup['end']),2) if sup and res else None
